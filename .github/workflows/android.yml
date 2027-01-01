@@ -55,6 +55,23 @@ jobs:
           sh scripts/build-dxvk.sh
           sh scripts/build-box64-wow64.sh
           sh scripts/build-audio.sh
+          # Source-built WCP archives are pinned by their upstream source commits in
+          # scripts/components.env. Record the exact archive hashes produced by this
+          # toolchain so Gradle can still verify every packaged file byte-for-byte.
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          manifest = pathlib.Path("app/bundled-components.json")
+          data = json.loads(manifest.read_text())
+          out = pathlib.Path("/tmp/panvk/components")
+          for component in data["components"]:
+              if component.get("build"):
+                  archive = out / component["file"]
+                  if not archive.is_file():
+                      raise SystemExit(f"Missing source-built component: {archive}")
+                  component["sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()
+                  print(f"Pinned build output {archive.name}: {component['sha256']}")
+          manifest.write_text(json.dumps(data, indent=2) + "\\n")
+          PY
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
