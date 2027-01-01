@@ -116,10 +116,9 @@ android {
     }
 
     sourceSets.getByName("main") {
-        // Android Gradle Plugin exposes Java source directories here, but not the
-        // Gradle SourceDirectorySet include() filter. Keep the pinned PanPlay source
-        // tree as a source root; its packages coexist with the Five Stars launcher.
-        java.srcDir(rootProject.file("third_party/panplay-engine-source/app/src/main/java"))
+        // AGP 9 built-in Kotlin requires external Kotlin roots in AndroidSourceSet.kotlin.
+        // Adding this path to java.srcDir does not make the Kotlin files visible to kotlinc.
+        kotlin.directories.add(rootProject.file("third_party/panplay-engine-source/app/src/main/java").absolutePath)
         res.srcDir(rootProject.file("third_party/panplay-engine-source/app/src/main/res"))
         assets.srcDir(rootProject.file("third_party/panplay-engine-source/app/src/main/assets"))
         jniLibs.directories.add("build/generated/panvkJni")
