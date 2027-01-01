@@ -1,0 +1,3 @@
+[submodule "third_party/panplay-engine-source"]
+	path = third_party/panplay-engine-source
+	url = https://github.com/rafael8informatica-a11y/PES2021-PORT.git
