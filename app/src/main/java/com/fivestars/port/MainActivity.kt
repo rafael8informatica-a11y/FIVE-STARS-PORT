@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun FiveStarsApp() {
+    val context = LocalContext.current
     var folder by remember { mutableStateOf<Uri?>(null) }
     var tab by remember { mutableStateOf("Início") }
     var log by remember { mutableStateOf("Launcher iniciado. Aguardando seleção da pasta do jogo.") }
@@ -50,7 +52,7 @@ private fun FiveStarsApp() {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             try {
-                contentResolver.takePersistableUriPermission(
+                context.contentResolver.takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 )
