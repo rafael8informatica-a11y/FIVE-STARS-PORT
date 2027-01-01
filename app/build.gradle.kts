@@ -118,7 +118,12 @@ android {
     sourceSets.getByName("main") {
         // AGP 9 built-in Kotlin requires external Kotlin roots in AndroidSourceSet.kotlin.
         // Adding this path to java.srcDir does not make the Kotlin files visible to kotlinc.
-        kotlin.directories.add(rootProject.file("third_party/panplay-engine-source/app/src/main/java").absolutePath)
+        // The PanPlay tree contains both Kotlin Activities and Java XServer/Winlator classes.
+        // Register the directory in BOTH language source sets; Kotlin compilation needs
+        // those Java types on its compilation classpath.
+        val panplayJavaRoot = rootProject.file("third_party/panplay-engine-source/app/src/main/java")
+        java.srcDir(panplayJavaRoot)
+        kotlin.directories.add(panplayJavaRoot.absolutePath)
         res.srcDir(rootProject.file("third_party/panplay-engine-source/app/src/main/res"))
         assets.srcDir(rootProject.file("third_party/panplay-engine-source/app/src/main/assets"))
         jniLibs.directories.add("build/generated/panvkJni")
