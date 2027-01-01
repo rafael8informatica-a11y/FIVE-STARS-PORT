@@ -164,7 +164,7 @@ private fun FiveStarsApp() {
                                     log = "Não foi possível resolver o caminho real da pasta selecionada. Use uma pasta no armazenamento compartilhado principal."
                                     tab = "Logs"
                                 } else {
-                                    val problem = FiveStarsRuntime.preflight(context as android.app.Activity, gameDir)
+                                    val problem = FiveStarsRuntime.preflight(gameDir)
                                     if (problem != null) {
                                         log = problem
                                         tab = "Logs"
@@ -172,17 +172,16 @@ private fun FiveStarsApp() {
                                         busy = true
                                         log = "Pré-verificação concluída. Iniciando PanPlay..."
                                         scope.launch {
-                                            val result = withContext(Dispatchers.IO) {
-                                                runCatching {
-                                                    FiveStarsRuntime.launch(context as android.app.Activity, gameDir) { line ->
-                                                        android.util.Log.i("FiveStarsRuntime", line)
-                                                    }
-                                                }.getOrElse { failure ->
-                                                    android.util.Log.e("FiveStarsRuntime", "Launch failed", failure)
-                                                    -1
-                                                }
+                                            val result = runCatching {
+                                                FiveStarsRuntime.launch(context as android.app.Activity, gameDir)
+                                            }.onFailure { failure ->
+                                                android.util.Log.e("FiveStarsRuntime", "Could not open PanPlay", failure)
                                             }
-                                            log = "PanPlay encerrou a sessão do GTA V (código ${result}). Consulte os logs do runtime para o motivo."
+                                            log = if (result.isSuccess) {
+                                                "Pedido enviado ao PanPlay. Acompanhe a inicialização e os logs na tela do runtime."
+                                            } else {
+                                                "Não foi possível abrir o PanPlay: ${result.exceptionOrNull()?.message}"
+                                            }
                                             busy = false
                                         }
                                     }
