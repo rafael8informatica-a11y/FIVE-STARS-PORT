@@ -191,7 +191,7 @@ private fun FiveStarsApp() {
                         { tab = "Ajustes" }
                     )
                     "Arquivos" -> FilesPage(folder?.toString() ?: "Nenhuma pasta selecionada") { picker.launch(null) }
-                    "Ajustes" -> SettingsPage()
+                    "Ajustes" -> SettingsPage { FiveStarsRuntime.openManager(context as android.app.Activity) }
                     else -> LogsPage(log)
                 }
             }
@@ -232,7 +232,7 @@ private fun Home(hasFolder: Boolean, folderLabel: String, choose: () -> Unit, st
                 Button(onClick = start, Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(14.dp)) {
                     Text("INICIAR JOGO", fontWeight = FontWeight.ExtraBold)
                 }
-                Text("O motor de execução ainda será integrado. O botão não inicia o jogo nesta versão.", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text("A execução é encaminhada ao PanPlay. O runtime precisa estar configurado antes de iniciar o jogo.", color = Muted, style = MaterialTheme.typography.bodySmall)
             }
         }
         Section("CONFIGURAÇÃO DO JOGO")
@@ -300,9 +300,10 @@ private fun FilesPage(path: String, choose: () -> Unit) {
 }
 
 @Composable
-private fun SettingsPage() {
+private fun SettingsPage(onOpenPanPlay: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("DESEMPENHO", color = White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("PANPLAY E DESEMPENHO", color = White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Button(onClick = onOpenPanPlay, modifier = Modifier.fillMaxWidth()) { Text("ABRIR GERENCIADOR PANPLAY") }
         NoteCard("Resolução", "Configuração será conectada após integrar o runtime.")
         NoteCard("Limite de FPS", "Configuração será conectada após integrar o runtime.")
         NoteCard("Tradutor de CPU", "FEXCore — integração pendente.")
@@ -315,7 +316,7 @@ private fun LogsPage(log: String) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("DIAGNÓSTICO", color = White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         NoteCard("Estado do launcher", log)
-        Text("RUNTIME GTA V: NÃO INTEGRADO", color = Color(0xFFFFC66D), style = MaterialTheme.typography.labelMedium)
+        Text("RUNTIME: LANÇAMENTO VIA PANPLAY", color = Color(0xFF78B7FF), style = MaterialTheme.typography.labelMedium)
     }
 }
 
