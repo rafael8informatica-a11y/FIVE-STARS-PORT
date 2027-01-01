@@ -10,7 +10,7 @@ plugins {
 // time and sha256-checked; never committed. Override with -PpanvkSo=<path> (skips the pin check).
 @Suppress("UNCHECKED_CAST")
 val bundledDriver = groovy.json.JsonSlurper()
-    .parse(file("src/main/assets/bundled-driver.json")) as Map<String, Any?>
+    .parse(rootProject.file("third_party/panplay-engine-source/app/src/main/assets/bundled-driver.json")) as Map<String, Any?>
 @Suppress("UNCHECKED_CAST")
 val bundledRelease = bundledDriver["release"] as Map<String, Any?>
 val pinnedSha = bundledRelease["sha256"] as String
