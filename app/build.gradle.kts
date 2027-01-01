@@ -116,8 +116,10 @@ android {
     }
 
     sourceSets.getByName("main") {
+        // Android Gradle Plugin exposes Java source directories here, but not the
+        // Gradle SourceDirectorySet include() filter. Keep the pinned PanPlay source
+        // tree as a source root; its packages coexist with the Five Stars launcher.
         java.srcDir("third_party/panplay-engine-source/app/src/main/java")
-        java.include("com/fivestars/port/**", "com/winlator/**", "dev/zenithblue/panvklauncher/**")
         res.srcDir("third_party/panplay-engine-source/app/src/main/res")
         assets.srcDir("third_party/panplay-engine-source/app/src/main/assets")
         jniLibs.directories.add("build/generated/panvkJni")
