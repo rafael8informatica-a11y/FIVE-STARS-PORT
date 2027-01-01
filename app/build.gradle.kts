@@ -110,7 +110,7 @@ android {
 
     externalNativeBuild {
         cmake {
-            path = file("third_party/panplay-engine-source/app/src/main/cpp/CMakeLists.txt")
+            path = rootProject.file("third_party/panplay-engine-source/app/src/main/cpp/CMakeLists.txt")
             version = "3.22.1"
         }
     }
@@ -119,9 +119,9 @@ android {
         // Android Gradle Plugin exposes Java source directories here, but not the
         // Gradle SourceDirectorySet include() filter. Keep the pinned PanPlay source
         // tree as a source root; its packages coexist with the Five Stars launcher.
-        java.srcDir("third_party/panplay-engine-source/app/src/main/java")
-        res.srcDir("third_party/panplay-engine-source/app/src/main/res")
-        assets.srcDir("third_party/panplay-engine-source/app/src/main/assets")
+        java.srcDir(rootProject.file("third_party/panplay-engine-source/app/src/main/java"))
+        res.srcDir(rootProject.file("third_party/panplay-engine-source/app/src/main/res"))
+        assets.srcDir(rootProject.file("third_party/panplay-engine-source/app/src/main/assets"))
         jniLibs.directories.add("build/generated/panvkJni")
     }
 
