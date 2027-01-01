@@ -43,11 +43,11 @@ jobs:
           WORK: /tmp/panvk/components-build
           OUT: /tmp/panvk/components
           OUT_WCP: /tmp/panvk/components
-          NDK: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
           JOBS: '2'
         run: |
           set -eux
           mkdir -p "$WORK" "$OUT"
+          export NDK="$ANDROID_HOME/ndk/29.0.14206865"
           cd third_party/panplay-engine-source
           sh scripts/build-fex-windows.sh
           sh scripts/build-dxvk.sh
