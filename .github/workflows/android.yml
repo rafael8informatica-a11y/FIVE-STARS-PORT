@@ -49,6 +49,8 @@ jobs:
           mkdir -p "$WORK" "$OUT"
           export NDK="$ANDROID_HOME/ndk/29.0.14206865"
           cd third_party/panplay-engine-source
+          # Fetch the pinned prebuilt Proton and rootfs archives before compiling native components.
+          sh scripts/fetch-launcher-components.sh
           sh scripts/build-fex-windows.sh
           sh scripts/build-dxvk.sh
           sh scripts/build-box64-wow64.sh
