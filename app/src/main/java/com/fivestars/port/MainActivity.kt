@@ -21,6 +21,11 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -91,7 +96,9 @@ private fun FiveStarsApp() {
     val context = LocalContext.current
     var folder by remember { mutableStateOf<Uri?>(null) }
     var tab by remember { mutableStateOf("Início") }
-    var log by remember { mutableStateOf("Launcher iniciado. Aguardando seleção da pasta do jogo.") }
+    var log by remember { mutableStateOf("Launcher iniciado. Runtime PanPlay conectado.") }
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
@@ -146,7 +153,42 @@ private fun FiveStarsApp() {
                         folder != null,
                         if (folder == null) "Nenhuma pasta selecionada" else "Pasta principal selecionada",
                         { picker.launch(null) },
-                        { log = "Runtime não integrado. O launcher ainda não consegue executar o GTA V." },
+                        {
+                            val selected = folder
+                            if (selected == null) {
+                                log = "Selecione primeiro a pasta raiz do GTA V Legacy."
+                                tab = "Logs"
+                            } else if (!busy) {
+                                val gameDir = FiveStarsRuntime.resolveTreePath(context as android.app.Activity, selected)
+                                if (gameDir == null) {
+                                    log = "Não foi possível resolver o caminho real da pasta selecionada. Use uma pasta no armazenamento compartilhado principal."
+                                    tab = "Logs"
+                                } else {
+                                    val problem = FiveStarsRuntime.preflight(context as android.app.Activity, gameDir)
+                                    if (problem != null) {
+                                        log = problem
+                                        tab = "Logs"
+                                    } else {
+                                        busy = true
+                                        log = "Pré-verificação concluída. Iniciando PanPlay..."
+                                        scope.launch {
+                                            val result = withContext(Dispatchers.IO) {
+                                                runCatching {
+                                                    FiveStarsRuntime.launch(context as android.app.Activity, gameDir) { line ->
+                                                        android.util.Log.i("FiveStarsRuntime", line)
+                                                    }
+                                                }.getOrElse { failure ->
+                                                    android.util.Log.e("FiveStarsRuntime", "Launch failed", failure)
+                                                    -1
+                                                }
+                                            }
+                                            log = "PanPlay encerrou a sessão do GTA V (código ${result}). Consulte os logs do runtime para o motivo."
+                                            busy = false
+                                        }
+                                    }
+                                }
+                            }
+                        },
                         { tab = "Ajustes" }
                     )
                     "Arquivos" -> FilesPage(folder?.toString() ?: "Nenhuma pasta selecionada") { picker.launch(null) }
