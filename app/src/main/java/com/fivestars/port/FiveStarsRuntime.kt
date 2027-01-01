@@ -5,22 +5,22 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.Log
-import dev.zenithblue.panvklauncher.ContainerManager
-import dev.zenithblue.panvklauncher.ContentManager
-import dev.zenithblue.panvklauncher.DriverManager
 import java.io.File
 
 /**
- * Five Stars adapter for the pinned PanPlay 1.2.7 engine.
- * Keeps the GTA profile and launcher identity separate from the PanPlay manager.
+ * Five Stars adapter for PanPlay.
+ *
+ * The launcher deliberately uses PanPlay's documented Activity intent contract
+ * instead of linking to its internal Kotlin manager objects. This keeps the
+ * integration independent from PanPlay implementation classes at compile time.
  */
 object FiveStarsRuntime {
     private const val TAG = "FiveStarsRuntime"
-    private val required = setOf("imagefs", "Proton", "FEXCore")
+    private const val PANPLAY_ACTIVITY = "dev.zenithblue.panvklauncher.MainActivity"
 
     fun openManager(activity: Activity) {
         activity.startActivity(
-            Intent(activity, dev.zenithblue.panvklauncher.MainActivity::class.java)
+            Intent().setClassName(activity, PANPLAY_ACTIVITY)
                 .putExtra("autoprobe", true)
         )
     }
@@ -44,46 +44,35 @@ object FiveStarsRuntime {
         }
     }
 
-    fun preflight(activity: Activity, gameDir: File): String? {
+    fun preflight(gameDir: File): String? {
         if (!gameDir.isDirectory) return "A pasta selecionada não está acessível pelo Android."
-        val exe = File(gameDir, "GTA5.exe")
-        if (!exe.isFile) return "GTA5.exe não foi encontrado na pasta selecionada. Selecione a pasta raiz do GTA V Legacy."
-        if (!File(gameDir, "x64").isDirectory) return "A pasta x64 não foi encontrada. A instalação do GTA V parece incompleta."
-        val installed = ContentManager.list(activity)
-        val missing = required.filter { type -> installed.none { it.type == type } }
-        if (missing.isNotEmpty()) {
-            return "Faltam componentes obrigatórios do PanPlay: ${missing.joinToString()}. Abra o Gerenciador PanPlay e instale Proton, imagefs (bionic) e FEXCore."
+        if (!File(gameDir, "GTA5.exe").isFile) {
+            return "GTA5.exe não foi encontrado. Selecione a pasta raiz do GTA V Legacy."
         }
-        if (!ContainerManager.isSetup(activity)) {
-            return "O container Wine ainda não foi preparado. Abra o Gerenciador PanPlay, instale os componentes e aguarde a preparação do container."
-        }
-        val driver = DriverManager.getSelectedDriver(activity, DriverManager.getDrivers(activity))
-        if (!File(driver.libPath).isFile) {
-            return "O driver Vulkan selecionado não foi encontrado: ${driver.libPath}. Abra o Gerenciador PanPlay e verifique os drivers."
+        if (!File(gameDir, "x64").isDirectory) {
+            return "A pasta x64 não foi encontrada. A instalação do GTA V parece incompleta."
         }
         return null
     }
 
-    fun launch(activity: Activity, gameDir: File, onLine: (String) -> Unit): Int {
+    /**
+     * PanPlay's MainActivity already supports the run_exe intent extra and
+     * dispatches it through its own launch pipeline, including its selected
+     * driver, container and launch options.
+     */
+    fun launch(activity: Activity, gameDir: File) {
         val exe = File(gameDir, "GTA5.exe")
-        Log.i(TAG, "Starting GTA V Legacy via PanPlay: ${exe.absolutePath}")
-        onLine("PanPlay 1.2.7: iniciando GTA V Legacy...")
-        onLine("Jogo: ${gameDir.absolutePath}")
-        return ContainerManager.runExe(activity, exe.absolutePath, onLine)
+        Log.i(TAG, "Requesting PanPlay launch: ${exe.absolutePath}")
+        activity.startActivity(
+            Intent().setClassName(activity, PANPLAY_ACTIVITY)
+                .putExtra("run_exe", exe.absolutePath)
+        )
     }
 
-    fun status(activity: Activity): String {
-        val installed = ContentManager.list(activity)
-        val lines = mutableListOf("RUNTIME: PANPLAY 1.2.7")
-        for (type in listOf("imagefs", "Proton", "FEXCore", "DXVK", "VKD3D")) {
-            val entries = installed.filter { it.type == type }
-            lines += "${type}: ${if (entries.isEmpty()) "AUSENTE" else entries.joinToString { it.versionName }}"
-        }
-        lines += "Container Wine: ${if (ContainerManager.isSetup(activity)) "PREPARADO" else "NÃO PREPARADO"}"
-        lines += "Wine em execução: ${if (ContainerManager.isRunning()) "SIM" else "NÃO"}"
-        val drivers = DriverManager.getDrivers(activity)
-        val selected = DriverManager.getSelectedDriver(activity, drivers)
-        lines += "Driver: ${selected.name} — ${if (File(selected.libPath).isFile) "arquivo presente" else "arquivo ausente"}"
-        return lines.joinToString("\n")
+    fun status(): String = buildString {
+        appendLine("RUNTIME: PANPLAY")
+        appendLine("Integração: contrato de Activity/Intent")
+        appendLine("Inicialização do container e driver: gerenciadas pelo PanPlay")
+        append("Estado da execução: consulte os Logs de sessão do PanPlay")
     }
 }
