@@ -38,7 +38,51 @@ private val White = Color(0xFFF4F7FC)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { FiveStarsApp() }
+        android.util.Log.i("FiveStarsStartup", "MAIN_ACTIVITY_CREATE_BEGIN")
+        try {
+            setContent { FiveStarsApp() }
+            android.util.Log.i("FiveStarsStartup", "MAIN_ACTIVITY_COMPOSE_ATTACHED")
+        } catch (failure: Exception) {
+            showRecoveryScreen(failure)
+        } catch (failure: LinkageError) {
+            showRecoveryScreen(failure)
+        }
+    }
+
+    /**
+     * Keeps the launcher usable if Compose or an optional linked component fails
+     * synchronously during Activity creation. PanPlay is not started from here.
+     */
+    private fun showRecoveryScreen(failure: Throwable) {
+        android.util.Log.e("FiveStarsStartup", "MAIN_ACTIVITY_STARTUP_FAILURE", failure)
+        runCatching {
+            val reportDir = java.io.File(filesDir, "diagnostics")
+            if (reportDir.exists() || reportDir.mkdirs()) {
+                val report = java.io.StringWriter()
+                failure.printStackTrace(java.io.PrintWriter(report))
+                java.io.File(reportDir, "last_startup_failure.txt").writeText(
+                    "Five Stars Port startup fallback\\n" +
+                        "stage=MainActivity.setContent\\n" +
+                        "sdk=${android.os.Build.VERSION.SDK_INT}\\n" +
+                        report.toString(),
+                    Charsets.UTF_8
+                )
+            }
+        }.onFailure {
+            android.util.Log.e("FiveStarsStartup", "Could not save startup fallback report", it)
+        }
+
+        val message = android.widget.TextView(this).apply {
+            text = "FIVE STARS PORT\\n\\nA interface principal não conseguiu iniciar. " +
+                "O launcher foi aberto em modo de recuperação.\\n\\n" +
+                "Diagnóstico salvo em Android/data/com.fivestars.port/files/diagnostics."
+            setTextColor(android.graphics.Color.WHITE)
+            textSize = 16f
+            gravity = android.view.Gravity.CENTER
+            setPadding(32, 32, 32, 32)
+            setBackgroundColor(android.graphics.Color.rgb(7, 11, 20))
+        }
+        setContentView(message)
     }
 }
 
