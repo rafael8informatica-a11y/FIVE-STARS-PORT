@@ -17,6 +17,12 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Use PanPlay GTA auto-launch permission fix
+        run: |
+          set -eux
+          git -C third_party/panplay-engine-source fetch --depth=1 origin five-stars-gta-autolaunch-fix
+          git -C third_party/panplay-engine-source checkout --detach FETCH_HEAD
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
