@@ -2,7 +2,7 @@ name: Android Debug APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, integrate-panplay-engine ]
   workflow_dispatch:
 
 permissions:
