@@ -60,7 +60,7 @@ jobs:
           # toolchain so Gradle can still verify every packaged file byte-for-byte.
           python3 - <<'PY'
           import hashlib, json, pathlib
-          manifest = pathlib.Path("app/bundled-components.json")
+          manifest = pathlib.Path("../../app/bundled-components.json")
           data = json.loads(manifest.read_text())
           out = pathlib.Path("/tmp/panvk/components")
           for component in data["components"]:
